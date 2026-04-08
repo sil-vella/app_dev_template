@@ -4,33 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Feature Module Http Flow — FlowCharts</title>
-  <link rel="stylesheet" href="../../../css/site.css">
+  <link rel="stylesheet" href="../../../css/flowcharts.css">
 </head>
 <body>
-<header class="site-header">
-  <div class="site-header__inner">
-    <a class="site-logo" href="../../../index.html">FlowCharts</a>
-    <nav class="site-nav" aria-label="Charts"><ul><li><span class="nav-label">dart_backend</span><ul><li><span class="nav-label">http</span><ul><li><a href="feature-module-http-flow.html">Feature Module Http Flow</a></li><li><a href="http-core-flow.html">Http Core Flow</a></li></ul></li><li><span class="nav-label">module_registry</span><ul><li><a href="../module_registry/module-registry-flow.html">Module Registry Flow</a></li></ul></li></ul></li></ul></nav>
+<header class="flowcharts-header">
+  <div class="header-inner">
+    <a class="logo" href="../../../index.html">FlowCharts</a>
+    <nav class="flowcharts-nav" aria-label="Chart index">
+<ul>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Dart Backend</button><ul>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Http</button><ul>
+<li><a href="../../../charts/dart_backend/http/feature-module-http-flow.html" class="active">Feature Module Http Flow</a></li>
+<li><a href="../../../charts/dart_backend/http/http-core-flow.html">Http Core Flow</a></li>
+</ul></li>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Module Registry</button><ul>
+<li><a href="../../../charts/dart_backend/module_registry/module-registry-flow.html">Module Registry Flow</a></li>
+</ul></li>
+</ul></li>
+</ul>
+    </nav>
   </div>
 </header>
 
-<main class="chart-page">
-  <h1 class="chart-title">Feature Module Http Flow</h1>
-  <div class="mermaid">%%{init: {
-  &quot;theme&quot;: &quot;base&quot;,
-  &quot;themeVariables&quot;: {
-    &quot;primaryColor&quot;: &quot;#f4f1ea&quot;,
-    &quot;primaryTextColor&quot;: &quot;#3d2f1f&quot;,
-    &quot;primaryBorderColor&quot;: &quot;#8b7355&quot;,
-    &quot;lineColor&quot;: &quot;#5c4a3a&quot;,
-    &quot;secondaryColor&quot;: &quot;#ebe6dc&quot;,
-    &quot;tertiaryColor&quot;: &quot;#faf8f4&quot;,
-    &quot;fontFamily&quot;: &quot;system-ui, Segoe UI, sans-serif&quot;,
-    &quot;fontSize&quot;: &quot;14px&quot;
-  }
-}}%%
-
-flowchart TD
+<main class="flowcharts-main">
+  <h1>Feature Module Http Flow</h1>
+  <div class="mermaid">flowchart TD
   T[&quot;Feature module uses HttpModule — end-to-end&lt;br/&gt;dart_bkend_base_02&quot;]
 
   subgraph NOVICE[&quot;Start here — simple story&quot;]

@@ -17,8 +17,9 @@ PROJECT_ROOT = SCRIPT_DIR.parent.parent
 FLOWCHARTS_ROOT = PROJECT_ROOT / "documentation" / "02_FlowCharts"
 CHARTS_DIR = FLOWCHARTS_ROOT / "charts"
 TEMPLATES_DIR = FLOWCHARTS_ROOT / "templates"
+PARTIALS_DIR = FLOWCHARTS_ROOT / "partials"
+HEADER_PARTIAL_PATH = PARTIALS_DIR / "header.html"
 MERMAID_THEME_PATH = FLOWCHARTS_ROOT / "mermaid-theme.mmd"
-CSS_DIR = FLOWCHARTS_ROOT / "css"
 
 # Strip optional leading %%{init ... }%% from chart so shared theme is the only one
 INIT_BLOCK_RE = re.compile(r"^\s*%%\{init:.*?\}%%\s*", re.DOTALL)
@@ -95,6 +96,24 @@ def nav_html(entries: list, rel_to_root: str, current_chart_path: str | None) ->
     return "\n".join(parts)
 
 
+def render_header(rel_to_root: str, nav_ul: str) -> str:
+    """Fill header partial: logo href + dropdown nav (matches css/flowcharts.css)."""
+    if HEADER_PARTIAL_PATH.is_file():
+        tpl = HEADER_PARTIAL_PATH.read_text(encoding="utf-8")
+    else:
+        tpl = (
+            '<header class="flowcharts-header">\n'
+            '  <div class="header-inner">\n'
+            '    <a class="logo" href="{{ROOT_REL}}index.html">FlowCharts</a>\n'
+            '    <nav class="flowcharts-nav" aria-label="Chart index">\n'
+            "{{NAV_CONTENT}}\n"
+            "    </nav>\n"
+            "  </div>\n"
+            "</header>\n"
+        )
+    return tpl.replace("{{ROOT_REL}}", rel_to_root).replace("{{NAV_CONTENT}}", nav_ul)
+
+
 def rel_to_root_from_chart(chart_path_from_charts: str) -> str:
     """From e.g. 'game-state/state' return '../../' (file is at charts/game-state/state.html)."""
     segments = chart_path_from_charts.split("/")
@@ -118,7 +137,8 @@ def main() -> None:
     index_tpl = (TEMPLATES_DIR / "index.html").read_text(encoding="utf-8")
 
     # Write index.html
-    index_html = index_tpl.replace("{{NAV_CONTENT}}", nav_for_index)
+    header_block = render_header(rel_root_index, nav_for_index)
+    index_html = index_tpl.replace("{{HEADER}}", header_block)
     (FLOWCHARTS_ROOT / "index.html").write_text(index_html, encoding="utf-8")
     print("Wrote index.html")
 
@@ -151,12 +171,14 @@ def main() -> None:
         mermaid_source = f"{theme_source}\n{chart_only}" if theme_source else chart_only
 
         title = path_from_charts.split("/")[-1].replace("-", " ").replace("_", " ").title()
+        title_esc = html.escape(title)
         mermaid_escaped = html.escape(mermaid_source)
+        header_block = render_header(rel_to_root, nav_content)
 
         html_content = (
-            chart_tpl.replace("{{CHART_TITLE}}", title)
+            chart_tpl.replace("{{CHART_TITLE}}", title_esc)
             .replace("{{ROOT_REL}}", rel_to_root)
-            .replace("{{NAV_CONTENT}}", nav_content)
+            .replace("{{HEADER}}", header_block)
             .replace("{{MERMAID_SOURCE}}", mermaid_escaped)
         )
 

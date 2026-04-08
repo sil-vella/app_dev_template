@@ -161,6 +161,12 @@ body {
   text-decoration: underline;
 }
 
+.flowcharts-nav a.active {
+  color: var(--fc-header-link-hover);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .flowcharts-main {
   max-width: 1200px;
   margin: 0 auto;
