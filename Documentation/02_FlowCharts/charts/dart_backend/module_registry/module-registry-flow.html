@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module Registry Flow — FlowCharts</title>
+  <link rel="stylesheet" href="../../../css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-logo" href="../../../index.html">FlowCharts</a>
+    <nav class="site-nav" aria-label="Charts"><ul><li><span class="nav-label">dart_backend</span><ul><li><span class="nav-label">http</span><ul><li><a href="../http/feature-module-http-flow.html">Feature Module Http Flow</a></li><li><a href="../http/http-core-flow.html">Http Core Flow</a></li></ul></li><li><span class="nav-label">module_registry</span><ul><li><a href="module-registry-flow.html">Module Registry Flow</a></li></ul></li></ul></li></ul></nav>
+  </div>
+</header>
+
+<main class="chart-page">
+  <h1 class="chart-title">Module Registry Flow</h1>
+  <div class="mermaid">%%{init: {
+  &quot;theme&quot;: &quot;base&quot;,
+  &quot;themeVariables&quot;: {
+    &quot;primaryColor&quot;: &quot;#f4f1ea&quot;,
+    &quot;primaryTextColor&quot;: &quot;#3d2f1f&quot;,
+    &quot;primaryBorderColor&quot;: &quot;#8b7355&quot;,
+    &quot;lineColor&quot;: &quot;#5c4a3a&quot;,
+    &quot;secondaryColor&quot;: &quot;#ebe6dc&quot;,
+    &quot;tertiaryColor&quot;: &quot;#faf8f4&quot;,
+    &quot;fontFamily&quot;: &quot;system-ui, Segoe UI, sans-serif&quot;,
+    &quot;fontSize&quot;: &quot;14px&quot;
+  }
+}}%%
+
+flowchart TD
+  T[&quot;Dart backend — module registry flow&lt;br/&gt;dart_bkend_base_02 / bin / modules&quot;]
+
+  subgraph httpPath[&quot;HTTP — wired today&quot;]
+    A1[&quot;http_app.dart — createHttpHandler()&quot;]
+    A2[&quot;HttpModule&quot;]
+    A3[&quot;registerApplicationRoutes(http)&quot;]
+    A1 --&gt; A2 --&gt; A3
+  end
+
+  subgraph wsPath[&quot;WebSocket — same registry pattern&quot;]
+    W1[&quot;bootstrap e.g. app_init / WsModule&quot;]
+    W2[&quot;registerWebSocketModules(ws)&lt;br/&gt;when WS stack exists&quot;]
+    W1 -.-&gt;|&quot;future or parallel entry&quot;| W2
+  end
+
+  subgraph reg[&quot;module_registry.dart — composition root&quot;]
+    D[&quot;Import feature modules here&lt;br/&gt;call their register* functions&quot;]
+    E[&quot;registerUserRoutes(http)&quot;]
+    F[&quot;registerServiceRoutes(http)&quot;]
+    G[&quot;registerWebSocketModules(ws)&lt;br/&gt;example — channels / handlers&quot;]
+    A3 --&gt; D
+    W2 -.-&gt; D
+    D --&gt; E
+    D --&gt; F
+    D -.-&gt; G
+  end
+
+  subgraph feat[&quot;Feature modules (examples)&quot;]
+    U[&quot;user/user_app.dart — HTTP&lt;br/&gt;addGet RouterType.authUser …&quot;]
+    S[&quot;service/service_app.dart — HTTP&lt;br/&gt;addGet RouterType.service …&quot;]
+    WS[&quot;ws/… — WebSocket&lt;br/&gt;e.g. subscribe handlers / rooms&quot;]
+    E --&gt; U
+    F --&gt; S
+    G -.-&gt; WS
+  end
+
+  subgraph note[&quot;Intent&quot;]
+    N[&quot;One file to import all module wiring&lt;br/&gt;HTTP now · extend with WS / jobs / …&quot;]
+  end
+
+  T --&gt; A1
+  D -.-&gt; N</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, securityLevel: "loose" });
+</script>
+</body>
+</html>

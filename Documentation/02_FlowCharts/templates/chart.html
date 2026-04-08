@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}} — FlowCharts</title>
+  <link rel="stylesheet" href="{{CSS_HREF}}">
+</head>
+<body>
+{{HEADER}}
+<main class="chart-page">
+  <h1 class="chart-title">{{TITLE}}</h1>
+  <div class="mermaid">{{MERMAID_BODY}}</div>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, securityLevel: "loose" });
+  await mermaid.run();
+</script>
+</body>
+</html>
