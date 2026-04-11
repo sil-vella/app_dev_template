@@ -1,15 +1,13 @@
-from flask import Flask, jsonify
+from flask import Flask
+
+from core.http.middleware.service_middleware import register_service_token_guard
+from core.http.routers import authuser_bp, public_bp, service_bp
 
 
 def create_app() -> Flask:
     app = Flask(__name__)
-
-    @app.get("/")
-    def index():
-        return "Hello, World!\n"
-
-    @app.get("/health")
-    def health():
-        return jsonify({"status": "ok"})
-
+    register_service_token_guard(service_bp)
+    app.register_blueprint(public_bp)
+    app.register_blueprint(authuser_bp)
+    app.register_blueprint(service_bp)
     return app
