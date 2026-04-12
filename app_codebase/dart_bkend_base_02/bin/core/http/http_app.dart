@@ -1,12 +1,11 @@
 import 'package:shelf/shelf.dart';
 
 import '../../modules/module_registry.dart';
+import 'service/routes.dart';
 
-/// Root HTTP [Handler]. Wire routing and middleware here when you extend the stack.
+/// Root HTTP handler: registers module routes, then serves the composed router.
 Handler createHttpHandler() {
+  resetRouteRegistry();
   registerApplicationRoutes();
-  return (Request request) => Response.ok(
-        'HTTP placeholder — implement routing in core/http/http_app.dart',
-        headers: {'content-type': 'text/plain; charset=utf-8'},
-      );
+  return buildApplicationHandler();
 }

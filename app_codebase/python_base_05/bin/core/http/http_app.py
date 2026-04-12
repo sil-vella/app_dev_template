@@ -3,7 +3,7 @@ from flask import Flask, Response
 from modules.module_registry import register_feature_routes
 
 
-def create_app() -> Flask:
+def createHttpHandler() -> Flask:
     """Placeholder Flask app — extend routing in ``core/http/http_app.py``."""
     app = Flask(__name__)
     register_feature_routes(app)
