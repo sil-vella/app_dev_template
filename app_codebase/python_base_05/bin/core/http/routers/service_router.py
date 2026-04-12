@@ -1,8 +1,10 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint
+
+from core.http.responses import api_success
 
 service_bp = Blueprint("service", __name__, url_prefix="/service")
 
 
 @service_bp.get("/health")
 def health():
-    return jsonify({"status": "ok"})
+    return api_success({"status": "ok"})

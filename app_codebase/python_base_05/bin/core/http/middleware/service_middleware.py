@@ -7,7 +7,9 @@ one string compared in constant time.
 import hmac
 import os
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, request
+
+from core.http.responses import api_error
 
 _ENV = "SERVICE_TOKEN"
 _HEADER = "X-Service-Token"
@@ -20,23 +22,19 @@ def register_service_token_guard(bp: Blueprint) -> None:
     def _require_service_token():
         expected = os.environ.get(_ENV, "").strip()
         if not expected:
-            return (
-                jsonify(
-                    error="service_token_not_configured",
-                    message=f"Set {_ENV} in the environment.",
-                ),
-                503,
+            return api_error(
+                "service_token_not_configured",
+                f"Set {_ENV} in the environment.",
+                status=503,
             )
 
         got = (request.headers.get(_HEADER) or "").encode()
         want = expected.encode()
         if len(got) != len(want) or not hmac.compare_digest(got, want):
-            return (
-                jsonify(
-                    error="unauthorized",
-                    message="Invalid or missing service token.",
-                ),
-                401,
+            return api_error(
+                "unauthorized",
+                "Invalid or missing service token.",
+                status=401,
             )
 
         return None
