@@ -2,28 +2,25 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart' as shelf_router;
 
 import 'contracts/http_action.dart';
+import 'middleware/authuser_middleware.dart';
+import 'middleware/service_middleware.dart';
 import 'router_type.dart';
 import 'shelf_http_impl.dart';
 
 /// Holds three Shelf [shelf_router.Router]s and mounts them under fixed prefixes.
 ///
-/// Use [addGet] / [addPost] for feature routes so handlers see [HttpRequest] / [HttpResponse]
-/// instead of Shelf types. Core stubs use Shelf directly.
+/// Use [addGet] / [addPost] for routes so handlers see [HttpRequest] / [HttpResponse]
+/// instead of Shelf types.
+///
+/// Tier guards ([authUserBearerGuard], [serviceTokenGuard]) wrap the authuser and
+/// service routers when building the root handler — register them before routes
+/// (middleware applies to all routes on that mount).
 class HttpModule {
-  HttpModule() {
-    _registerCoreStubs();
-  }
+  HttpModule();
 
   final shelf_router.Router _public = shelf_router.Router();
   final shelf_router.Router _authUser = shelf_router.Router();
   final shelf_router.Router _service = shelf_router.Router();
-
-  void _registerCoreStubs() {
-    for (final r in [_public, _authUser, _service]) {
-      r.get('/', (Request req) => Response.ok('OK'));
-      r.get('/health', (Request req) => Response.ok('OK'));
-    }
-  }
 
   /// Register a GET handler using the basic HTTP contracts.
   void addGet(RouterType type, String path, HttpAction action) {
@@ -57,11 +54,21 @@ class HttpModule {
   }
 
   /// Root [Handler]: `/public/`, `/authuser/`, `/service/`.
+  ///
+  /// Authuser and service mounts are wrapped with tier middleware (Bearer /
+  /// service token) before dispatch to the inner router.
   Handler buildRootHandler() {
+    final authUserPipeline = Pipeline()
+        .addMiddleware(authUserBearerGuard())
+        .addHandler(_authUser.call);
+    final servicePipeline = Pipeline()
+        .addMiddleware(serviceTokenGuard())
+        .addHandler(_service.call);
+
     final root = shelf_router.Router()
       ..mount('/public/', _public.call)
-      ..mount('/authuser/', _authUser.call)
-      ..mount('/service/', _service.call);
+      ..mount('/authuser/', authUserPipeline)
+      ..mount('/service/', servicePipeline);
     return root.call;
   }
 }
