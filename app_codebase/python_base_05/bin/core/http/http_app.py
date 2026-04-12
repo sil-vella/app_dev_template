@@ -1,4 +1,10 @@
-"""Root HTTP handler: registers module routes, then serves the composed router."""
+"""Build the Flask application the process will serve.
+
+Call order matters: we clear any previous route list so tests and restarts do not stack duplicate
+routes; then ``register_application_routes`` (from ``modules.module_registry``) runs so each
+feature registers its endpoints on ``application_routes``; finally we return the Flask app built
+from that list. The server should call ``createHttpHandler`` as the one place to obtain that app.
+"""
 
 from flask import Flask
 

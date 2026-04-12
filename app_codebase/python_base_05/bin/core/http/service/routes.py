@@ -1,4 +1,16 @@
-"""Maps three route classes: public (no middleware), authuser, service (each with middleware)."""
+"""Store handlers keyed by HTTP method plus path, and dispatch each request to the right one.
+
+Registration goes through ``application_routes``, which implements
+:class:`~core.http.contracts.register_route_contract.ApplicationRouteSink`. There are three
+groups: **public** routes use the URL path you pass in as-is; **authuser** routes are served under
+``/authuser/...`` and wrap the handler so a Bearer token must be present first; **service**
+routes are under ``/service/...`` and require a service key header first. Internally we normalize
+paths (for example trailing slashes) so lookups stay consistent.
+
+If no handler matches, the app answers with a JSON error and HTTP 404. ``reset_route_registry``
+and ``build_application_handler`` are used from ``core.http.http_app.createHttpHandler`` when the
+app starts.
+"""
 
 from typing import Callable
 
@@ -14,10 +26,12 @@ _PREFIX_SERVICE = "/service"
 
 
 def reset_route_registry() -> None:
+    """Drop all registered routes (call before registering again, e.g. on startup)."""
     _the_registry.clear()
 
 
 def build_application_handler() -> Flask:
+    """Return a Flask app whose routes are looked up from the in-memory registry."""
     app = Flask(__name__)
 
     @app.route("/", methods=["GET", "POST", "PUT", "DELETE"], defaults={"subpath": None})

@@ -1,14 +1,26 @@
+/// Let feature modules attach HTTP handlers without knowing how the global route table works.
+///
+/// The live implementation is [applicationRoutes] in `service/routes.dart`. During startup,
+/// [registerApplicationRoutes] calls into each feature, which registers GET/POST/PUT/DELETE
+/// handlers here. The HTTP layer adds the right prefix and guards where needed.
+///
+/// Pair with `http_response_contract.dart` when a module needs to format JSON replies (import that
+/// file where appropriate).
+library;
+
 import 'package:shelf/shelf.dart';
 
-import 'http_response_contract.dart';
-
-/// Interfaces for route registration. Feature modules depend on this contract
-/// and [HttpResponseContract] for JSON bodies (not on response implementation).
+/// Register one handler per HTTP verb and path pattern.
 ///
-/// For [authuserGet] / [authuserPost] / … and [serviceGet] / …, [path] is
-/// **tier-relative**: the HTTP core prepends `/authuser` or `/service`. Do not
-/// embed those segments in [path] (e.g. use `/user/profile`, not
-/// `/authuser/user/profile`). [publicGet] / … use [path] as the full URL path.
+/// **Public** methods: [path] is the full URL path from the site root.
+///
+/// **Authuser** methods: [path] is only the part after `/authuser`. The framework adds
+/// `/authuser` and runs the Bearer token check before your handler.
+///
+/// **Service** methods: same idea for `/service` and the service-key check.
+///
+/// Do not put `/authuser` or `/service` inside [path] for those groups—use something like
+/// `/user/profile`, not `/authuser/user/profile`.
 abstract interface class ApplicationRouteSink {
   void publicGet(String path, Handler handler);
   void publicPost(String path, Handler handler);

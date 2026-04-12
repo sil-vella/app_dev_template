@@ -1,4 +1,12 @@
-"""Shared JSON envelope for all HTTP responses."""
+"""Shared JSON format for every API response: either ``ok`` plus ``data``, or ``ok`` false plus an
+``error`` object with ``code`` and ``message``.
+
+The free functions ``json_ok`` and ``json_error`` build full Flask ``Response`` objects with the
+right content type. Route handlers use them directly or through :class:`JsonHttpResponses`; the
+middleware and the “no such route” path use them too so clients always see the same structure.
+
+``http_responses`` is a single object you can pass anywhere an :class:`~core.http.contracts.response_contract.HttpResponseContract` is expected.
+"""
 
 import json
 from typing import Any, Mapping
@@ -35,7 +43,9 @@ def json_error(*, code: str, message: str, status: int = 400) -> Response:
 
 
 class JsonHttpResponses:
-    """Default ``HttpResponseContract`` for composition root wiring."""
+    """Thin wrapper so ``HttpResponseContract`` can be satisfied by delegating to ``json_ok`` /
+    ``json_error`` below.
+    """
 
     def json_ok(self, data: object | None, *, status: int = 200) -> Response:
         return json_ok(data, status=status)

@@ -1,3 +1,16 @@
+/// Store handlers keyed by HTTP method plus path, and send each request to the right one.
+///
+/// Registration goes through [applicationRoutes], which implements [ApplicationRouteSink]. There
+/// are three groups: **public** routes use the URL path you pass as-is; **authuser** routes are
+/// served under `/authuser/...` and wrap the handler so a Bearer token must be present first;
+/// **service** routes are under `/service/...` and require a service key header first. Paths are
+/// normalized (for example trailing slashes) so lookups stay consistent.
+///
+/// If nothing matches, the dispatcher returns JSON with HTTP 404. [resetRouteRegistry] and
+/// [buildApplicationHandler] are used from [createHttpHandler] in `http_app.dart` when the app
+/// starts.
+library;
+
 import 'package:shelf/shelf.dart';
 
 import '../contracts/register_route_contract.dart';
@@ -5,8 +18,6 @@ import '../middleware/authuser_guard.dart';
 import '../middleware/service_guard.dart';
 import '../response/response.dart';
 
-/// Maps three route classes: [public] (no middleware), [authuser], [service] (each with middleware).
-/// Authuser/service paths are built as `/<tier prefix><tier-relative path>`; see [ApplicationRouteSink].
 const String _prefixAuthuser = '/authuser';
 const String _prefixService = '/service';
 

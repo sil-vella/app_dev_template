@@ -1,4 +1,9 @@
-"""Requires ``Authorization: Bearer <token>`` for authuser routes."""
+"""Wrap handlers registered through ``authuser_*`` on :class:`~core.http.contracts.register_route_contract.ApplicationRouteSink`.
+
+Before the inner handler runs, we require an ``Authorization`` header that starts with
+``Bearer `` (case-insensitive). If it is missing or malformed, we return JSON with HTTP 401 and do
+not call the route. If it passes, the request continues unchanged to the inner handler.
+"""
 
 from typing import Callable
 

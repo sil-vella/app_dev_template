@@ -1,8 +1,14 @@
+/// Wrap handlers registered through the authuser methods on [ApplicationRouteSink].
+///
+/// Before the inner handler runs, we require an `Authorization` header that starts with
+/// `Bearer ` (case-insensitive). If it is missing or wrong, we return JSON with HTTP 401 and skip
+/// the route. If it passes, the request continues to the inner handler.
+library;
+
 import 'package:shelf/shelf.dart';
 
 import '../response/response.dart';
 
-/// Requires `Authorization: Bearer <token>` for authuser routes.
 Middleware authuserGuard() {
   return (Handler inner) {
     return (Request request) async {
