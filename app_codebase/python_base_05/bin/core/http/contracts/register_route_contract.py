@@ -1,0 +1,39 @@
+"""Interfaces for route registration. Feature modules depend on this contract."""
+
+from typing import Callable, Protocol
+
+from flask import Response
+
+
+class ApplicationRouteSink(Protocol):
+    """Route registration surface; pair with ``HttpResponseContract`` for JSON bodies.
+
+    For ``authuser_*`` and ``service_*``, *path* is tier-relative: the HTTP core
+    prepends ``/authuser`` or ``/service``. Do not embed those segments in *path*
+    (e.g. use ``/user/profile``, not ``/authuser/user/profile``). ``public_*`` use
+    *path* as the full URL path.
+    """
+
+    def public_get(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def public_post(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def public_put(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def public_delete(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def authuser_get(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def authuser_post(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def authuser_put(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def authuser_delete(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def service_get(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def service_post(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def service_put(self, path: str, handler: Callable[[], Response]) -> None: ...
+
+    def service_delete(self, path: str, handler: Callable[[], Response]) -> None: ...

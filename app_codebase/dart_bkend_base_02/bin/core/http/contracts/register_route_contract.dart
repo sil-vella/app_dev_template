@@ -1,7 +1,14 @@
 import 'package:shelf/shelf.dart';
 
+import 'http_response_contract.dart';
+
 /// Interfaces for route registration. Feature modules depend on this contract
-/// (and may use [core/http/response/response.dart] for consistent response bodies).
+/// and [HttpResponseContract] for JSON bodies (not on response implementation).
+///
+/// For [authuserGet] / [authuserPost] / … and [serviceGet] / …, [path] is
+/// **tier-relative**: the HTTP core prepends `/authuser` or `/service`. Do not
+/// embed those segments in [path] (e.g. use `/user/profile`, not
+/// `/authuser/user/profile`). [publicGet] / … use [path] as the full URL path.
 abstract interface class ApplicationRouteSink {
   void publicGet(String path, Handler handler);
   void publicPost(String path, Handler handler);

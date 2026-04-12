@@ -1,0 +1,16 @@
+from core.http.contracts.register_route_contract import ApplicationRouteSink
+from core.http.contracts.response_contract import HttpResponseContract
+
+
+def register_user_routes(
+    routes: ApplicationRouteSink,
+    res: HttpResponseContract,
+) -> None:
+    routes.public_get(
+        "/",
+        lambda: res.json_ok({"message": "python_base_05"}),
+    )
+    routes.authuser_get(
+        "/user/profile",
+        lambda: res.json_ok({"module": "user", "profile": "example"}),
+    )

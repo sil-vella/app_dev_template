@@ -1,18 +1,12 @@
-from flask import Flask, Response
+"""Root HTTP handler: registers module routes, then serves the composed router."""
 
-from modules.module_registry import register_feature_routes
+from flask import Flask
+
+from modules.module_registry import register_application_routes
+from core.http.service.routes import build_application_handler, reset_route_registry
 
 
 def createHttpHandler() -> Flask:
-    """Placeholder Flask app — extend routing in ``core/http/http_app.py``."""
-    app = Flask(__name__)
-    register_feature_routes(app)
-
-    @app.route("/", methods=["GET"])
-    def _root() -> Response:
-        return Response(
-            "HTTP placeholder — implement routing in core/http/http_app.py\n",
-            mimetype="text/plain; charset=utf-8",
-        )
-
-    return app
+    reset_route_registry()
+    register_application_routes()
+    return build_application_handler()

@@ -1,15 +1,19 @@
 import 'package:shelf/shelf.dart';
 
+import '../../core/http/contracts/http_response_contract.dart';
 import '../../core/http/contracts/register_route_contract.dart';
-import '../../core/http/response/response.dart';
 
-void registerUserRoutes(ApplicationRouteSink routes) {
+void registerUserRoutes(
+  ApplicationRouteSink routes,
+  HttpResponseContract res,
+) {
   routes.publicGet(
     '/',
-    (Request request) async => jsonOk({'message': 'dart_bkend_base_02'}),
+    (Request request) async => res.jsonOk({'message': 'dart_bkend_base_02'}),
   );
   routes.authuserGet(
-    '/authuser/user/profile',
-    (Request request) async => jsonOk({'module': 'user', 'profile': 'example'}),
+    '/user/profile',
+    (Request request) async =>
+        res.jsonOk({'module': 'user', 'profile': 'example'}),
   );
 }

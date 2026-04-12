@@ -6,7 +6,10 @@ import '../middleware/service_guard.dart';
 import '../response/response.dart';
 
 /// Maps three route classes: [public] (no middleware), [authuser], [service] (each with middleware).
-/// Paths should follow `/<type>/<module>/...`, e.g. `/authuser/usermodule/get_profile`.
+/// Authuser/service paths are built as `/<tier prefix><tier-relative path>`; see [ApplicationRouteSink].
+const String _prefixAuthuser = '/authuser';
+const String _prefixService = '/service';
+
 final ApplicationRouteSink applicationRoutes = _RouteRegistry._instance;
 
 void resetRouteRegistry() => _RouteRegistry._instance.clear();
@@ -21,6 +24,14 @@ String _normalizePath(String path) {
     return path.substring(0, path.length - 1);
   }
   return path;
+}
+
+/// Joins a tier prefix with a tier-relative path from module registration.
+String _joinTierPath(String tierPrefix, String path) {
+  final p = _normalizePath(path);
+  if (tierPrefix.isEmpty) return p;
+  if (p == '/') return tierPrefix;
+  return '$tierPrefix$p';
 }
 
 class _RouteRegistry implements ApplicationRouteSink {
@@ -57,36 +68,60 @@ class _RouteRegistry implements ApplicationRouteSink {
       _add('DELETE', path, handler);
 
   @override
-  void authuserGet(String path, Handler handler) =>
-      _add('GET', path, _wrapAuthuser(handler));
+  void authuserGet(String path, Handler handler) => _add(
+        'GET',
+        _joinTierPath(_prefixAuthuser, path),
+        _wrapAuthuser(handler),
+      );
 
   @override
-  void authuserPost(String path, Handler handler) =>
-      _add('POST', path, _wrapAuthuser(handler));
+  void authuserPost(String path, Handler handler) => _add(
+        'POST',
+        _joinTierPath(_prefixAuthuser, path),
+        _wrapAuthuser(handler),
+      );
 
   @override
-  void authuserPut(String path, Handler handler) =>
-      _add('PUT', path, _wrapAuthuser(handler));
+  void authuserPut(String path, Handler handler) => _add(
+        'PUT',
+        _joinTierPath(_prefixAuthuser, path),
+        _wrapAuthuser(handler),
+      );
 
   @override
-  void authuserDelete(String path, Handler handler) =>
-      _add('DELETE', path, _wrapAuthuser(handler));
+  void authuserDelete(String path, Handler handler) => _add(
+        'DELETE',
+        _joinTierPath(_prefixAuthuser, path),
+        _wrapAuthuser(handler),
+      );
 
   @override
-  void serviceGet(String path, Handler handler) =>
-      _add('GET', path, _wrapService(handler));
+  void serviceGet(String path, Handler handler) => _add(
+        'GET',
+        _joinTierPath(_prefixService, path),
+        _wrapService(handler),
+      );
 
   @override
-  void servicePost(String path, Handler handler) =>
-      _add('POST', path, _wrapService(handler));
+  void servicePost(String path, Handler handler) => _add(
+        'POST',
+        _joinTierPath(_prefixService, path),
+        _wrapService(handler),
+      );
 
   @override
-  void servicePut(String path, Handler handler) =>
-      _add('PUT', path, _wrapService(handler));
+  void servicePut(String path, Handler handler) => _add(
+        'PUT',
+        _joinTierPath(_prefixService, path),
+        _wrapService(handler),
+      );
 
   @override
-  void serviceDelete(String path, Handler handler) =>
-      _add('DELETE', path, _wrapService(handler));
+  void serviceDelete(String path, Handler handler) => _add(
+        'DELETE',
+        _joinTierPath(_prefixService, path),
+        _wrapService(handler),
+      );
 
   Future<Response> _dispatch(Request request) async {
     final method = request.method.toUpperCase();

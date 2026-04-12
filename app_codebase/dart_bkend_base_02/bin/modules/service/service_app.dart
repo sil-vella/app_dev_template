@@ -1,11 +1,15 @@
 import 'package:shelf/shelf.dart';
 
+import '../../core/http/contracts/http_response_contract.dart';
 import '../../core/http/contracts/register_route_contract.dart';
-import '../../core/http/response/response.dart';
 
-void registerServiceRoutes(ApplicationRouteSink routes) {
+void registerServiceRoutes(
+  ApplicationRouteSink routes,
+  HttpResponseContract res,
+) {
   routes.serviceGet(
-    '/service/service/health',
-    (Request request) async => jsonOk({'module': 'service', 'status': 'up'}),
+    '/service/health',
+    (Request request) async =>
+        res.jsonOk({'module': 'service', 'status': 'up'}),
   );
 }

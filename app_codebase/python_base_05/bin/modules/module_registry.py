@@ -1,8 +1,11 @@
-"""Wire feature modules into the Flask app from ``create_app`` when you add routes."""
+"""Wire feature modules into the HTTP layer from ``createHttpHandler`` when you add routes."""
 
-from flask import Flask
+from core.http.response.response import http_responses
+from core.http.service.routes import application_routes
+from modules.service.service_app import register_service_routes
+from modules.user.user_app import register_user_routes
 
 
-def register_feature_routes(app: Flask) -> None:
-    """Import and call each feature's registration here."""
-    pass
+def register_application_routes() -> None:
+    register_user_routes(application_routes, http_responses)
+    register_service_routes(application_routes, http_responses)
