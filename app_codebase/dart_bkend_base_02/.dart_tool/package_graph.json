@@ -5,10 +5,9 @@
   "packages": [
     {
       "name": "dart_bkend_base_02",
-      "version": "1.0.0",
+      "version": "0.1.0",
       "dependencies": [
-        "shelf",
-        "shelf_router"
+        "shelf"
       ],
       "devDependencies": [
         "http",
@@ -18,7 +17,7 @@
     },
     {
       "name": "test",
-      "version": "1.31.0",
+      "version": "1.26.3",
       "dependencies": [
         "analyzer",
         "async",
@@ -27,6 +26,7 @@
         "coverage",
         "http_multi_server",
         "io",
+        "js",
         "matcher",
         "node_preamble",
         "package_config",
@@ -49,7 +49,7 @@
     },
     {
       "name": "lints",
-      "version": "5.1.1",
+      "version": "5.0.0",
       "dependencies": []
     },
     {
@@ -60,15 +60,6 @@
         "http_parser",
         "meta",
         "web"
-      ]
-    },
-    {
-      "name": "shelf_router",
-      "version": "1.1.4",
-      "dependencies": [
-        "http_methods",
-        "meta",
-        "shelf"
       ]
     },
     {
@@ -119,7 +110,7 @@
     },
     {
       "name": "test_core",
-      "version": "0.6.17",
+      "version": "0.6.12",
       "dependencies": [
         "analyzer",
         "args",
@@ -146,7 +137,7 @@
     },
     {
       "name": "test_api",
-      "version": "0.7.11",
+      "version": "0.7.7",
       "dependencies": [
         "async",
         "boolean_selector",
@@ -238,7 +229,7 @@
     },
     {
       "name": "matcher",
-      "version": "0.12.19",
+      "version": "0.12.17",
       "dependencies": [
         "async",
         "meta",
@@ -246,6 +237,11 @@
         "term_glyph",
         "test_api"
       ]
+    },
+    {
+      "name": "js",
+      "version": "0.7.1",
+      "dependencies": []
     },
     {
       "name": "io",
@@ -303,7 +299,7 @@
     },
     {
       "name": "analyzer",
-      "version": "8.1.1",
+      "version": "7.7.1",
       "dependencies": [
         "_fe_analyzer_shared",
         "collection",
@@ -338,11 +334,6 @@
         "string_scanner",
         "typed_data"
       ]
-    },
-    {
-      "name": "http_methods",
-      "version": "1.1.1",
-      "dependencies": []
     },
     {
       "name": "string_scanner",
@@ -457,7 +448,7 @@
     },
     {
       "name": "_fe_analyzer_shared",
-      "version": "88.0.0",
+      "version": "85.0.0",
       "dependencies": [
         "meta"
       ]
