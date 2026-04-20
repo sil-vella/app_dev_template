@@ -308,9 +308,8 @@
       "languageVersion": "3.4"
     }
   ],
+  "generated": "2026-04-20T12:33:05.823121Z",
   "generator": "pub",
-  "generatorVersion": "3.8.1",
-  "flutterRoot": "file:///Users/sil/development/flutter",
-  "flutterVersion": "3.32.8",
+  "generatorVersion": "3.5.3",
   "pubCache": "file:///Users/sil/.pub-cache"
 }
