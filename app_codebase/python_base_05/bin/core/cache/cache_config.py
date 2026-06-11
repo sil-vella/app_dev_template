@@ -6,7 +6,7 @@ import os
 
 
 def redis_read_cache_enabled() -> bool:
-    return os.environ.get("WF_REDIS_READ_CACHE_ENABLED", "false").lower() in (
+    return os.environ.get("WF_TEMPLATE_REDIS_READ_CACHE_ENABLED", "false").lower() in (
         "1",
         "true",
         "yes",
@@ -29,8 +29,8 @@ def redis_password() -> str | None:
 
 
 def redis_key_prefix() -> str:
-    return os.environ.get("WF_REDIS_KEY_PREFIX", "wf_template:cache:")
+    return os.environ.get("WF_TEMPLATE_REDIS_KEY_PREFIX", "wf_template:cache:")
 
 
 def example_cache_ttl_seconds() -> int:
-    return int(os.environ.get("WF_CACHE_EXAMPLE_TTL", "60"))
+    return int(os.environ.get("WF_TEMPLATE_CACHE_EXAMPLE_TTL", "60"))

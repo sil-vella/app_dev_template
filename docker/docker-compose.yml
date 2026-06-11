@@ -1,3 +1,4 @@
+# Copy .env.prod.sample → .env.prod at repo root before production compose up.
 services:
   # MongoDB Service (for external app)
   wf_template_mongodb:
@@ -28,6 +29,8 @@ services:
       dockerfile: Dockerfile
     image: silvella/wf_template_flask:latest
     container_name: wf_template_flask
+    env_file:
+      - ../.env.prod
     ports:
       - "5001:5001"
     environment:
@@ -37,11 +40,13 @@ services:
       GUNICORN_TIMEOUT: "60"
       SLOW_REQUEST_THRESHOLD_MS: "5000"
       LOG_TRACEBACKS: "false"
-      WF_REDIS_READ_CACHE_ENABLED: "true"
+      WF_TEMPLATE_REDIS_READ_CACHE_ENABLED: "true"
       REDIS_HOST: wf_template_redis
       REDIS_PORT: "6379"
-      WF_REDIS_KEY_PREFIX: "wf_template:cache:"
-      WF_CACHE_EXAMPLE_TTL: "60"
+      WF_TEMPLATE_REDIS_KEY_PREFIX: "wf_template:cache:"
+      WF_TEMPLATE_CACHE_EXAMPLE_TTL: "60"
+      WF_TEMPLATE_ENV: production
+      WF_TEMPLATE_ALLOW_DEV_LOGIN: "false"
     depends_on:
       - wf_template_mongodb
       - wf_template_redis

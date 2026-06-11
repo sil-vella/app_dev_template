@@ -31,10 +31,11 @@ Handler buildApplicationHandler() {
 
 String _normalizePath(String path) {
   if (path.isEmpty) return '/';
-  if (path != '/' && path.endsWith('/')) {
-    return path.substring(0, path.length - 1);
+  var normalized = path.startsWith('/') ? path : '/$path';
+  if (normalized != '/' && normalized.endsWith('/')) {
+    normalized = normalized.substring(0, normalized.length - 1);
   }
-  return path;
+  return normalized;
 }
 
 /// Joins a tier prefix with a tier-relative path from module registration.
@@ -136,7 +137,7 @@ class _RouteRegistry implements ApplicationRouteSink {
 
   Future<Response> _dispatch(Request request) async {
     final method = request.method.toUpperCase();
-    final path = _normalizePath(request.url.path);
+    final path = _normalizePath(request.requestedUri.path);
     final key = '$method $path';
     final handler = _routes[key];
     if (handler == null) {

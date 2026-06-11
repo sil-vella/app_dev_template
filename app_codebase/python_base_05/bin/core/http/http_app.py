@@ -8,12 +8,14 @@ from that list. The server should call ``createHttpHandler`` as the one place to
 
 from flask import Flask
 
+from core.auth.auth_config import require_secrets_for_production
 from core.http.service.routes import build_application_handler, reset_route_registry
 from core.utils.prod_runtime import configure_production
 from modules.module_registry import register_application_routes
 
 
 def createHttpHandler() -> Flask:
+    require_secrets_for_production()
     reset_route_registry()
     register_application_routes()
     app = build_application_handler()

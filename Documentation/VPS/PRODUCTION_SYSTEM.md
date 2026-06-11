@@ -1,6 +1,6 @@
 # wf_template — Production system (Flask)
 
-Operational guide for running **python_base_05** behind Gunicorn on a VPS or in Docker. For the visual overview, open the flowchart (see [Charts](#charts) below) or run **`wfcharts`** from the project root.
+Operational guide for running **python_base_05** behind Gunicorn on a VPS or in Docker. For authentication and secrets, see [SECURITY_SYSTEM.md](SECURITY_SYSTEM.md) and [wfsecrets.md](../00_System_Wide/wfsecrets.md). For the visual overview, open the flowchart (see [Charts](#charts) below) or run **`wfcharts`** from the project root.
 
 ## Architecture
 
@@ -71,11 +71,11 @@ Shared across all Gunicorn workers via `wf_template_redis`. Feature code uses `r
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `WF_REDIS_READ_CACHE_ENABLED` | `false` | `true` → `RedisReadCache`; `false` → `NoOpReadCache` |
+| `WF_TEMPLATE_REDIS_READ_CACHE_ENABLED` | `false` | `true` → `RedisReadCache`; `false` → `NoOpReadCache` |
 | `REDIS_HOST` | `127.0.0.1` | Docker: `wf_template_redis` |
 | `REDIS_PORT` | `6379` | Host via compose map: `6380` |
-| `WF_REDIS_KEY_PREFIX` | `wf_template:cache:` | Prepended to every logical key |
-| `WF_CACHE_EXAMPLE_TTL` | `60` | TTL for `GET /example/cached` only |
+| `WF_TEMPLATE_REDIS_KEY_PREFIX` | `wf_template:cache:` | Prepended to every logical key |
+| `WF_TEMPLATE_CACHE_EXAMPLE_TTL` | `60` | TTL for `GET /example/cached` only |
 | `REDIS_PASSWORD` | (unset) | Optional |
 
 **Fail-open:** if Redis is down, the loader runs and the request succeeds (warning logged).
@@ -88,7 +88,7 @@ Shared across all Gunicorn workers via `wf_template_redis`. Feature code uses `r
 curl -s http://127.0.0.1:5001/example/cached | jq .
 ```
 
-Call twice within `WF_CACHE_EXAMPLE_TTL`: `generated_at` should match when cache is enabled. With `WF_REDIS_READ_CACHE_ENABLED=false`, `generated_at` changes every request and `cache_enabled` is `false`.
+Call twice within `WF_TEMPLATE_CACHE_EXAMPLE_TTL`: `generated_at` should match when cache is enabled. With `WF_TEMPLATE_REDIS_READ_CACHE_ENABLED=false`, `generated_at` changes every request and `cache_enabled` is `false`.
 
 ### Adding a new cache
 
@@ -106,11 +106,11 @@ GUNICORN_TIMEOUT=60
 SLOW_REQUEST_THRESHOLD_MS=5000
 LOG_TRACEBACKS=false
 METRICS_ALLOWED_CIDRS=127.0.0.1,172.16.0.0/12
-WF_REDIS_READ_CACHE_ENABLED=true
+WF_TEMPLATE_REDIS_READ_CACHE_ENABLED=true
 REDIS_HOST=wf_template_redis
 REDIS_PORT=6379
-WF_REDIS_KEY_PREFIX=wf_template:cache:
-WF_CACHE_EXAMPLE_TTL=60
+WF_TEMPLATE_REDIS_KEY_PREFIX=wf_template:cache:
+WF_TEMPLATE_CACHE_EXAMPLE_TTL=60
 ```
 
 ## Local development vs production
@@ -149,7 +149,8 @@ python3 automation/local/build_nav_and_charts.py
 
 Then open the index (or use **`wfcharts`** when CWD is the project root):
 
-- **Production runtime flow:** [production-runtime-flow.html](../02_FlowCharts/charts/vps/production-runtime-flow.html)
+- **Production runtime flow:** [diagram](../02_FlowCharts/charts/vps/production-runtime-flow.html) · [plain English guide](../02_FlowCharts/charts/vps/production-runtime-flow.guide.html)
+- **Security auth flow:** [diagram](../02_FlowCharts/charts/vps/security-auth-flow.html) · [plain English guide](../02_FlowCharts/charts/vps/security-auth-flow.guide.html)
 - **Index:** [02_FlowCharts/index.html](../02_FlowCharts/index.html)
 
 After adding or editing `.mmd` files, re-run the build script so nav and HTML stay in sync.

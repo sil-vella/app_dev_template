@@ -1,0 +1,113 @@
+---
+description: FlowCharts + plain-English guide system — layout, build, sync with code changes
+globs: Documentation/02_FlowCharts/**/*,automation/local/build_nav_and_charts.py,Documentation/VPS/**/*.md,Documentation/00_System_Wide/wfcharts.md,app_codebase/**/*
+alwaysApply: false
+---
+
+# FlowCharts and plain-English guides
+
+Visual system docs for **wf_template**. Diagrams + separate readable guides with examples.
+
+## Keep charts and guides current (required)
+
+When you change **behavior, routes, env vars, startup flow, auth, or module wiring** in code, update the matching chart and guide in the **same work session** — do not leave docs stale.
+
+| Code area | Update these charts/guides |
+|-----------|----------------------------|
+| Flask/Dart HTTP tiers, guards, auth routes | `charts/vps/security-auth-flow.*` |
+| Gunicorn, Docker, health, Redis cache | `charts/vps/production-runtime-flow.*` |
+| Dart `http_app`, route dispatch | `charts/dart_backend/http/http-core-flow.*` |
+| Feature module registration / handlers | `charts/dart_backend/http/feature-module-http-flow.*` |
+| `module_registry` composition | `charts/dart_backend/module_registry/module-registry-flow.*` |
+
+For each affected chart:
+
+1. Edit `.mmd` if the **diagram** is wrong
+2. Edit `.guide.md` if **examples, paths, env names, or curl commands** are wrong
+3. Run `python3 automation/local/build_nav_and_charts.py`
+4. Update VPS / `wfsecrets` cross-links if URLs or behavior changed
+
+If no chart exists yet for the flow you changed, **add** the `.mmd` + `.guide.md` pair before finishing the task.
+
+**Never commit code changes that contradict published charts or guides without updating those sources.**
+
+## Directory layout
+
+```
+Documentation/02_FlowCharts/
+  index.html              # generated — nav hub
+  css/flowcharts.css
+  templates/
+    chart.html            # diagram page shell
+    guide.html            # plain-English page shell
+    index.html
+  partials/header.html
+  mermaid-theme.mmd       # shared Mermaid theme (prepended to every chart)
+  charts/                 # sources + generated HTML (same folder)
+    vps/
+      security-auth-flow.mmd
+      security-auth-flow.guide.md   # source — edit this
+      security-auth-flow.html       # generated — do not hand-edit
+      security-auth-flow.guide.html # generated — do not hand-edit
+    dart_backend/...
+automation/local/build_nav_and_charts.py   # single build entrypoint
+```
+
+## Pairing rule
+
+Every chart should have **both**:
+
+| Source | Output | Purpose |
+|--------|--------|---------|
+| `*.mmd` | `*.html` | Mermaid diagram |
+| `*.guide.md` | `*.guide.html` | Plain English + copy-paste examples |
+
+Co-locate guide markdown **next to** the `.mmd` file (same name stem).
+
+## Build (required after source edits)
+
+From project root:
+
+```bash
+python3 automation/local/build_nav_and_charts.py
+```
+
+Or open the index: `wfcharts` (see `Documentation/00_System_Wide/wfcharts.md`).
+
+**Never commit hand-edits to generated `*.html`** — change `.mmd` / `.guide.md` and rebuild.
+
+## UX contract
+
+- Each **chart** page shows a link: **Plain English guide & examples →**
+- Each **guide** page links back: **← View diagram**
+- Index explains that guides exist
+
+Guide markdown supports: `#`/`##`/`###`, paragraphs, `-` lists, `1.` lists, tables, fenced code, `` `inline` ``, `**bold**`, `[text](url)`.
+
+## Agent workflow
+
+### New chart
+
+1. Add `charts/<area>/<name>.mmd`
+2. Add `charts/<area>/<name>.guide.md` (plain English, tables, curl/code examples)
+3. Run build script
+4. Cross-link from relevant docs (e.g. `Documentation/VPS/SECURITY_SYSTEM.md`) — **diagram** and **guide** URLs
+
+### Update existing flow
+
+1. Edit `.mmd` and/or `.guide.md`
+2. Rebuild
+3. Update cross-links in `PRODUCTION_SYSTEM.md`, `SECURITY_SYSTEM.md`, `wfsecrets.md` only if paths or behavior changed
+
+### Guide content standards
+
+- Plain language first; assume reader is new to the repo
+- Include **copy-paste examples** (curl, env vars, file paths under `app_codebase/`)
+- Link to deeper technical docs (`Documentation/VPS/`, `Documentation/00_System_Wide/wfsecrets.md`) — do not duplicate entire VPS docs in guides
+- Use current env names (`WF_TEMPLATE_*`, not legacy `WF_*`)
+
+## Related docs map
+
+- `Documentation/00_System_Wide/wfcharts.md` — open index in browser
+- `Documentation/00_System_Wide/00_how_to.md` — docs map includes wfcharts
+- VPS technical docs link to both diagram and guide HTML under `Documentation/02_FlowCharts/charts/`

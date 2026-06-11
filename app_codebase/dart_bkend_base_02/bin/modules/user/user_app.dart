@@ -1,5 +1,6 @@
 import 'package:shelf/shelf.dart';
 
+import '../../core/auth/auth_request.dart';
 import '../../core/http/contracts/http_response_contract.dart';
 import '../../core/http/contracts/register_route_contract.dart';
 
@@ -17,7 +18,10 @@ void registerUserRoutes(
   );
   routes.authuserGet(
     '/user/profile',
-    (Request request) async =>
-        res.jsonOk({'module': 'user', 'profile': 'example'}),
+    (Request request) async => res.jsonOk({
+      'module': 'user',
+      'profile': 'example',
+      'user_id': authUserIdFrom(request),
+    }),
   );
 }

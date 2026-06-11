@@ -65,9 +65,12 @@ pip-log.txt
 # Mac OS X metadata
 .DS_Store
 
-# Environments
+# Environments (samples are committed)
 .env
-.env.*
+.env.local
+.env.prod
+!.env.local.sample
+!.env.prod.sample
 /tmp/redis.conf
 
 

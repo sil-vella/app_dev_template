@@ -20,6 +20,12 @@ The Python script builds this path from your current directory:
 
 If found, it opens that file in your default browser using a `file://` URL.
 
+Each chart page links to a **plain English guide** (`*.guide.html`) with explanations and copy-paste examples. Source text lives in `*.guide.md` next to each `*.mmd` file. Regenerate with:
+
+```bash
+python3 automation/local/build_nav_and_charts.py
+```
+
 ## Usage
 
 ```bash

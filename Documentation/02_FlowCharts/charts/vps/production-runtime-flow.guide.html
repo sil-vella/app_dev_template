@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production Runtime Flow — Guide — FlowCharts</title>
+  <link rel="stylesheet" href="../../css/flowcharts.css">
+</head>
+<body>
+<header class="flowcharts-header">
+  <div class="header-inner">
+    <a class="logo" href="../../index.html">FlowCharts</a>
+    <nav class="flowcharts-nav" aria-label="Chart index">
+<ul>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Dart Backend</button><ul>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Http</button><ul>
+<li><a href="../../charts/dart_backend/http/feature-module-http-flow.html">Feature Module Http Flow</a></li>
+<li><a href="../../charts/dart_backend/http/http-core-flow.html">Http Core Flow</a></li>
+</ul></li>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Module Registry</button><ul>
+<li><a href="../../charts/dart_backend/module_registry/module-registry-flow.html">Module Registry Flow</a></li>
+</ul></li>
+</ul></li>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Vps</button><ul>
+<li><a href="../../charts/vps/production-runtime-flow.html" class="active">Production Runtime Flow</a></li>
+<li><a href="../../charts/vps/security-auth-flow.html">Security Auth Flow</a></li>
+</ul></li>
+</ul>
+    </nav>
+  </div>
+</header>
+
+<main class="flowcharts-main flowcharts-guide">
+  <p class="chart-guide-nav">
+    <a href="production-runtime-flow.html">← View diagram</a>
+    <span class="chart-guide-sep">·</span>
+    <a href="../../index.html">All charts</a>
+  </p>
+  <h1>Production Runtime Flow</h1>
+  <p class="guide-lead">Plain English explanation and copy-paste examples for this flowchart.</p>
+  <div class="guide-body">
+<p>This chart shows how <strong>python_base_05</strong> runs on a VPS or in Docker: Gunicorn workers, health checks, optional Redis cache, and how clients reach Flask.</p>
+<h2>Who talks to whom</h2>
+<ul><li><strong>Flutter app</strong> → nginx (HTTPS) → Flask on port <strong>5001</strong></li><li><strong>Dart server</strong> → Flask <strong>directly</strong> on internal <code>/service/*</code> routes (not through public nginx)</li><li><strong>Docker</strong> pings <code>GET /health</code> to know the container is alive</li></ul>
+<h2>Gunicorn and the Flask app</h2>
+<p>Production does <strong>not</strong> use <code>flask run</code>. Instead:</p>
+<ol><li><strong>Gunicorn</strong> starts worker processes (<code>GUNICORN_WORKERS</code>, <code>GUNICORN_THREADS</code>).</li><li>Each worker loads <code>wsgi:app</code>, which calls <code>createHttpHandler()</code>.</li><li><code>configure_production()</code> adds slow-request logging and a safe JSON 500 handler.</li></ol>
+<p>Tune workers and timeouts in <code>.env.prod</code> — see <a href="../../../VPS/PRODUCTION_SYSTEM.md">PRODUCTION_SYSTEM.md</a>.</p>
+<h2>Health endpoints</h2>
+<table><thead><tr><th>URL</th><th>Tier</th><th>Use</th></tr></thead><tbody><tr><td><code>GET /health</code></td><td>Public</td><td>Load balancers, Docker <code>HEALTHCHECK</code></td></tr><tr><td><code>GET /service/health</code></td><td>Service</td><td>Dart / internal checks with <code>X-Service-Key</code></td></tr></tbody></table>
+<pre><code class="language-bash">curl -s http://127.0.0.1:5001/health | jq .</code></pre>
+<h2>Redis read cache (optional)</h2>
+<p>When <code>WF_TEMPLATE_REDIS_READ_CACHE_ENABLED=true</code>, Flask can cache <strong>read-only</strong> GET responses in Redis. The demo route is <code>GET /example/cached</code>.</p>
+<pre><code class="language-bash"># First call — may miss cache
+curl -s http://127.0.0.1:5001/example/cached | jq .
+
+# Second call within TTL — same generated_at when cache is on
+curl -s http://127.0.0.1:5001/example/cached | jq .</code></pre>
+<p>Locally, leave cache <strong>off</strong> unless Redis is running (<code>WF_TEMPLATE_REDIS_READ_CACHE_ENABLED=false</code> in <code>.env.local</code>).</p>
+<h2>Docker quick start</h2>
+<pre><code class="language-bash">cp .env.prod.sample .env.prod
+# Edit secrets, then:
+docker compose -f docker/docker-compose.yml up -d wf_template_flask
+docker compose -f docker/docker-compose.yml logs -f wf_template_flask</code></pre>
+<p>Flask compose service loads <code>../.env.prod</code> via <code>env_file</code>.</p>
+<h2>Logs to watch</h2>
+<pre><code class="language-bash"># Slow requests (default ≥ 5000 ms)
+docker compose logs wf_template_flask 2&gt;&amp;1 | grep slow_request
+
+# Auth issues (never log raw tokens)
+docker compose logs wf_template_flask 2&gt;&amp;1 | grep auth_failure</code></pre>
+  </div>
+</main>
+</body>
+</html>

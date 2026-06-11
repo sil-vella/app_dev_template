@@ -183,6 +183,108 @@ body {
   min-height: 200px;
 }
 
+.chart-guide-nav,
+.chart-guide-link {
+  margin: 0.75rem 0 1rem;
+  font-size: 0.95rem;
+}
+
+.chart-guide-link a {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  background: #ebe4da;
+  border: 1px solid var(--fc-border);
+  border-radius: 4px;
+  color: var(--fc-text);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.chart-guide-link a:hover {
+  background: #e0d6c8;
+  text-decoration: none;
+}
+
+.chart-guide-sep {
+  margin: 0 0.35rem;
+  opacity: 0.6;
+}
+
+.guide-lead {
+  color: #5c534a;
+  margin-top: -0.25rem;
+}
+
+.guide-body h2 {
+  font-size: 1.2rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid #d4c4b0;
+  padding-bottom: 0.25rem;
+}
+
+.guide-body h3 {
+  font-size: 1.05rem;
+  margin-top: 1.25rem;
+}
+
+.guide-body p,
+.guide-body ul,
+.guide-body ol,
+.guide-body pre {
+  line-height: 1.55;
+}
+
+.guide-body ul,
+.guide-body ol {
+  padding-left: 1.35rem;
+}
+
+.guide-body code {
+  font-family: ui-monospace, "Cascadia Code", monospace;
+  font-size: 0.9em;
+  background: #ebe4da;
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+}
+
+.guide-body pre {
+  background: #2d2a26;
+  color: #e8e0d5;
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+
+.guide-body pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.guide-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.95rem;
+}
+
+.guide-body th,
+.guide-body td {
+  border: 1px solid #d4c4b0;
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+
+.guide-body th {
+  background: #ebe4da;
+}
+
+.guide-body a {
+  color: #6b4f2a;
+}
+
 /* Print / Save as PDF: always A4 */
 @page {
   size: A4;
