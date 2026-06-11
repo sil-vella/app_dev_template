@@ -37,6 +37,8 @@ dependencies:
 
   # Declarative routing (Router API); see https://docs.flutter.dev/ui/navigation
   go_router: ^14.8.1
+  http: ^1.2.2
+  web_socket_channel: ^3.0.2
 
   # Firebase (not wired in this template): add packages when you need them, run
   # FlutterFire CLI, copy android/app/google-services.json from the console, then

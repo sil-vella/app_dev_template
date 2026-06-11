@@ -10,10 +10,9 @@ import logging
 from typing import Callable
 
 from flask import Response, g, request
-from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 
-from core.auth import token_service
-from core.http.response.response import json_error
+from core.auth.verify_access import verify_bearer_or_raise
+from core.errors.app_error import AppError
 
 logger = logging.getLogger(__name__)
 
@@ -28,28 +27,11 @@ def _extract_bearer_token() -> str | None:
 
 def authuser_guard(inner: Callable[[], Response]) -> Callable[[], Response]:
     def wrapped() -> Response:
-        token = _extract_bearer_token()
-        if token is None:
-            logger.info("auth_failure reason=missing_bearer path=%s", request.path)
-            return json_error(
-                code="unauthorized",
-                message="Bearer token required",
-                status=401,
-            )
         try:
-            ctx = token_service.verify_access(token)
-        except ExpiredSignatureError:
-            return json_error(
-                code="token_expired",
-                message="Access token expired",
-                status=401,
-            )
-        except InvalidTokenError:
-            return json_error(
-                code="invalid_token",
-                message="Invalid access token",
-                status=401,
-            )
+            ctx = verify_bearer_or_raise(_extract_bearer_token())
+        except AppError as err:
+            logger.info("auth_failure reason=%s path=%s", err.code, request.path)
+            return err.to_http_response()
 
         g.auth_user_id = ctx.user_id
         g.auth_claims = ctx.claims

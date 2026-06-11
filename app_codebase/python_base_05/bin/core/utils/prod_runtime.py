@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING
 from flask import Response, g, request
 
 from core.auth.auth_config import cors_allowed_origins
+from core.errors.app_error import AppError
+from core.errors.error_codes import INTERNAL_ERROR
 from core.http.response.response import json_error
 
 if TYPE_CHECKING:
@@ -101,6 +103,11 @@ def configure_production(app: Flask) -> None:
                 )
         return response
 
+    @app.errorhandler(AppError)
+    def _handle_app_error(err: AppError) -> Response:
+        logger.info("app_error code=%s path=%s", err.code, request.path)
+        return err.to_http_response()
+
     @app.errorhandler(500)
     def _handle_internal_error(err: Exception) -> Response:
         logger.error(
@@ -110,8 +117,4 @@ def configure_production(app: Flask) -> None:
         )
         if log_tracebacks_enabled():
             logger.exception("internal_error traceback")
-        return json_error(
-            code="internal_error",
-            message="Internal server error",
-            status=500,
-        )
+        return AppError(INTERNAL_ERROR).to_http_response()

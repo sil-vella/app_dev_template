@@ -1,16 +1,16 @@
 # wf_template — Production system (Flask)
 
-Operational guide for running **python_base_05** behind Gunicorn on a VPS or in Docker. For authentication and secrets, see [SECURITY_SYSTEM.md](SECURITY_SYSTEM.md) and [wfsecrets.md](../00_System_Wide/wfsecrets.md). For the visual overview, open the flowchart (see [Charts](#charts) below) or run **`wfcharts`** from the project root.
+Operational guide for running **python_base_05** behind Gunicorn on a VPS or in Docker. For authentication and secrets, see [SECURITY_SYSTEM.md](SECURITY_SYSTEM.md) and [wfsecrets.md](../00_System_Wide/wfsecrets.md). For error envelopes and 500 handling, see [ERROR_SYSTEM.md](ERROR_SYSTEM.md). For the visual overview, open the flowchart (see [Charts](#charts) below) or run **`wfcharts`** from the project root.
 
 ## Architecture
 
 ```text
-Flutter (wf_template)  →  nginx  →  Flask :5001  (REST, public / authuser / service)
-                         └──→  Dart :8080  (WebSocket / game — dart_bkend_base_02)
+Flutter (wf_template)  →  nginx  →  Flask :5001  (REST + /ws/* WebSocket)
+                         └──→  Dart :8080  (REST + /ws/* — primary game realtime)
 Dart container           →  Flask :5001  (internal /service/* — not in public nginx logs)
 ```
 
-Flask is the **REST and service-tier API**. Dart is a separate process; production hardening in this doc targets Flask worker capacity, health checks, and request observability.
+Flask is the **REST, WebSocket (app-wide), and service-tier API**. Dart is a separate process with the same WS protocol; production hardening in this doc targets Flask worker capacity, health checks, WebSocket upgrades, and request observability.
 
 ## Code layout
 
@@ -19,8 +19,11 @@ Flask is the **REST and service-tier API**. Dart is a separate process; producti
 | WSGI entry | `app_codebase/python_base_05/bin/wsgi.py` |
 | Gunicorn config | `app_codebase/python_base_05/gunicorn.conf.py` |
 | Production hooks | `app_codebase/python_base_05/bin/core/utils/prod_runtime.py` |
+| Error catalog | `app_codebase/python_base_05/bin/core/errors/` — see [ERROR_SYSTEM.md](ERROR_SYSTEM.md) |
 | Read-through cache | `app_codebase/python_base_05/bin/core/cache/` (`ReadCacheContract`, `read_cache` singleton) |
 | Example cached route | `GET /example/cached` → `modules/example/example_service.py` |
+| WebSocket core | `app_codebase/python_base_05/bin/core/ws/` (Flask-Sock, `/ws/public`, `/ws/authuser`, `/ws/service`) |
+| WS demo channels | `app_codebase/python_base_05/bin/modules/ws/` |
 | Docker image | `app_codebase/python_base_05/Dockerfile` |
 | Compose service | `docker/docker-compose.yml` → `wf_template_flask` |
 
@@ -39,7 +42,7 @@ Register service routes with path **`/health`** only; the framework mounts them 
 |---------|---------|----------------|
 | Workers | 2 | `GUNICORN_WORKERS` |
 | Threads per worker | 4 | `GUNICORN_THREADS` |
-| Worker class | `gthread` | — |
+| Worker class | `gevent` | `GUNICORN_WORKER_CLASS` (use `gevent` for WebSocket; `gthread` is REST-only) |
 | Timeout | 60s | `GUNICORN_TIMEOUT` |
 | Worker recycle | 1000 ± jitter | `GUNICORN_MAX_REQUESTS`, `GUNICORN_MAX_REQUESTS_JITTER` |
 | Bind | `0.0.0.0:$PORT` | `PORT` (default **5001** in Docker) |
@@ -54,6 +57,18 @@ gunicorn -c ../gunicorn.conf.py wsgi:app
 (run with `WORKDIR` = `bin/`)
 
 Access logs go to **stdout** with `duration_us=%(D)s` per request.
+
+## WebSocket (Flask)
+
+| URL | Tier | Notes |
+|-----|------|-------|
+| `/ws/public` | public | Auto-connected; demo `ping`/`pong` |
+| `/ws/authuser` | authuser | First JSON frame: `{type: "auth", channel: "system", payload: {access_token}}` |
+| `/ws/service` | service | First frame: `service_key` in payload |
+
+Requires **gevent** Gunicorn workers (default in `gunicorn.conf.py`). nginx must pass `Upgrade` and `Connection` headers on `/ws/*` with a long read timeout (e.g. 3600s).
+
+See [ws-system active plan](../00_Active_Plans/ws-system.md) and [WS flowchart guide](../02_FlowCharts/charts/vps/ws-system-flow.guide.html).
 
 ## Observability
 
@@ -149,6 +164,7 @@ python3 automation/local/build_nav_and_charts.py
 
 Then open the index (or use **`wfcharts`** when CWD is the project root):
 
+- **WebSocket system flow:** [diagram](../02_FlowCharts/charts/vps/ws-system-flow.html) · [plain English guide](../02_FlowCharts/charts/vps/ws-system-flow.guide.html)
 - **Production runtime flow:** [diagram](../02_FlowCharts/charts/vps/production-runtime-flow.html) · [plain English guide](../02_FlowCharts/charts/vps/production-runtime-flow.guide.html)
 - **Security auth flow:** [diagram](../02_FlowCharts/charts/vps/security-auth-flow.html) · [plain English guide](../02_FlowCharts/charts/vps/security-auth-flow.guide.html)
 - **Index:** [02_FlowCharts/index.html](../02_FlowCharts/index.html)

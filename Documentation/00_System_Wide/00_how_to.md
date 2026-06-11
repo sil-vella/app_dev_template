@@ -74,6 +74,7 @@ Each command doc should include:
 - `wfcharts.md` -> `shell_commands/wfcharts` -> `open_charts_html.py` (diagrams + plain English guides)
 - `wfsecrets.md` -> `.env.local` / `.env.prod` setup (user-friendly)
 - `Documentation/VPS/SECURITY_SYSTEM.md` -> auth tiers, JWT, fail-closed startup
+- `Documentation/VPS/ERROR_SYSTEM.md` -> error catalog, HTTP/WS envelope, client policy
 - `Documentation/VPS/PRODUCTION_SYSTEM.md` -> Gunicorn, Redis, health
 
 If a new command is added under `shell_commands/`, add its matching `.md` file here immediately.

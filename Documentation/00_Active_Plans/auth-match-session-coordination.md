@@ -16,7 +16,7 @@ Related: [SECURITY_SYSTEM.md](../VPS/SECURITY_SYSTEM.md), [wfsecrets.md](../00_S
 | Refresh access token | Done — `POST /public/auth/refresh` (new access only; no refresh rotation) |
 | Flutter client refresh / retry | Not built |
 | Match-in-progress detection | Not built |
-| Match-scoped session (WS) | Not built |
+| Match-scoped session (WS) | Phase 1 WS infra done — see [ws-system.md](ws-system.md); match credential next |
 
 ---
 

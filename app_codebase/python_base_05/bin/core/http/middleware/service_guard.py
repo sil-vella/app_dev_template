@@ -12,7 +12,9 @@ from typing import Callable
 from flask import Response, request
 
 from core.auth.auth_config import is_production, service_key
-from core.auth.secret_compare import secrets_equal
+from core.auth.verify_service_key import verify_service_key_or_raise
+from core.errors.app_error import AppError
+from core.errors.error_codes import FORBIDDEN
 from core.http.response.response import json_error
 
 logger = logging.getLogger(__name__)
@@ -20,22 +22,18 @@ logger = logging.getLogger(__name__)
 
 def service_guard(inner: Callable[[], Response]) -> Callable[[], Response]:
     def wrapped() -> Response:
-        provided = request.headers.get("X-Service-Key") or ""
-        expected = service_key()
-        if is_production() and not expected:
+        if is_production() and not service_key():
             logger.error("auth_failure reason=service_key_not_configured path=%s", request.path)
             return json_error(
-                code="forbidden",
+                code=FORBIDDEN.code,
                 message="Service authentication unavailable",
-                status=403,
+                status=FORBIDDEN.http_status,
             )
-        if not provided or not expected or not secrets_equal(provided, expected):
-            logger.info("auth_failure reason=invalid_service_key path=%s", request.path)
-            return json_error(
-                code="forbidden",
-                message="Service key required",
-                status=403,
-            )
+        try:
+            verify_service_key_or_raise(request.headers.get("X-Service-Key"))
+        except AppError as err:
+            logger.info("auth_failure reason=%s path=%s", err.code, request.path)
+            return err.to_http_response()
         return inner()
 
     return wrapped

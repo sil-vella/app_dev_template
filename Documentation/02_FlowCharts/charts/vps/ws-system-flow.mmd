@@ -1,0 +1,40 @@
+flowchart TD
+  T["wf_template WebSocket system"]
+
+  subgraph clients["Clients"]
+    FL["Flutter WsClient"]
+  end
+
+  subgraph tiers["Tier endpoints"]
+    P["/ws/public"]
+    A["/ws/authuser"]
+    S["/ws/service"]
+  end
+
+  subgraph auth["core/auth reuse"]
+    JWT["verify_access JWT"]
+    SK["SERVICE_KEY compare"]
+  end
+
+  subgraph channels["modules/ws demo channels"]
+    SYS["system ping/pong"]
+    ECHO["demo/echo"]
+    ROOM["demo/room stub"]
+  end
+
+  subgraph backends["Backends"]
+    FLASK["Flask flask-sock gevent"]
+    DART["Dart shelf_web_socket"]
+  end
+
+  FL --> P
+  FL --> A
+  FL --> DART
+  FL --> FLASK
+  A --> JWT
+  S --> SK
+  P --> SYS
+  A --> SYS
+  A --> ECHO
+  SYS --> FLASK
+  SYS --> DART

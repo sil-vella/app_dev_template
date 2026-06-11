@@ -1,6 +1,6 @@
 # wf_template — Security system
 
-Technical guide for authentication, secrets, and route tiers on **python_base_05** (Flask) and **dart_bkend_base_02** (Shelf). For secrets setup in plain language, see [wfsecrets.md](../00_System_Wide/wfsecrets.md). For runtime ops, see [PRODUCTION_SYSTEM.md](PRODUCTION_SYSTEM.md).
+Technical guide for authentication, secrets, and route tiers on **python_base_05** (Flask) and **dart_bkend_base_02** (Shelf). For secrets setup in plain language, see [wfsecrets.md](../00_System_Wide/wfsecrets.md). For runtime ops, see [PRODUCTION_SYSTEM.md](PRODUCTION_SYSTEM.md). Auth failure JSON codes (`unauthorized`, `token_expired`, …) are catalogued in [ERROR_SYSTEM.md](ERROR_SYSTEM.md).
 
 ## Threat model
 

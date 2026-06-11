@@ -4,12 +4,11 @@
 /// user context to [Request.context]. On failure we return JSON 401.
 library;
 
-import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:shelf/shelf.dart';
 
 import '../../auth/auth_context.dart';
-import '../../auth/jwt_token_service.dart';
-import '../response/response.dart';
+import '../../auth/verify_access.dart';
+import '../../errors/app_error.dart';
 
 String? _extractBearerToken(Request request) {
   final auth = request.headers['Authorization'];
@@ -23,16 +22,8 @@ String? _extractBearerToken(Request request) {
 Middleware authuserGuard() {
   return (Handler inner) {
     return (Request request) async {
-      final token = _extractBearerToken(request);
-      if (token == null) {
-        return jsonError(
-          code: 'unauthorized',
-          message: 'Bearer token required',
-          status: 401,
-        );
-      }
       try {
-        final ctx = tokenService.verifyAccess(token);
+        final ctx = verifyBearerOrThrow(_extractBearerToken(request));
         final updated = request.change(
           context: {
             ...request.context,
@@ -41,18 +32,8 @@ Middleware authuserGuard() {
           },
         );
         return inner(updated);
-      } on JWTExpiredException {
-        return jsonError(
-          code: 'token_expired',
-          message: 'Access token expired',
-          status: 401,
-        );
-      } on JWTException {
-        return jsonError(
-          code: 'invalid_token',
-          message: 'Invalid access token',
-          status: 401,
-        );
+      } on AppError catch (err) {
+        return err.toShelfResponse();
       }
     };
   };

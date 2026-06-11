@@ -10,10 +10,16 @@ library;
 import 'package:shelf/shelf.dart';
 
 import '../../modules/module_registry.dart';
+import '../errors/module_error_registry.dart';
+import 'middleware/error_middleware.dart';
 import 'service/routes.dart';
 
 Handler createHttpHandler() {
+  resetModuleErrorRegistry();
+  registerApplicationErrors();
   resetRouteRegistry();
   registerApplicationRoutes();
-  return buildApplicationHandler();
+  return Pipeline()
+      .addMiddleware(errorMiddleware())
+      .addHandler(buildApplicationHandler());
 }

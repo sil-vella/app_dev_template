@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart';
 
-import 'core/http/http_app.dart';
+import 'core/ws/ws_app.dart';
 
-/// Builds the HTTP stack and starts the Shelf server.
+/// Builds the HTTP + WebSocket stack and starts the Shelf server.
 Future<void> startApp() async {
-  await _startShelfServer(createHttpHandler());
+  await _startShelfServer(createCombinedHandler());
 }
 
 /// Wraps [innerHandler] with request logging, binds to all interfaces, reads [PORT].

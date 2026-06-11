@@ -8,22 +8,24 @@ flowchart TD
     A1 --> A2 --> A3
   end
 
-  subgraph wsPath["WebSocket — same registry pattern"]
-    W1["bootstrap e.g. app_init / WsModule"]
-    W2["registerWebSocketModules(ws)<br/>when WS stack exists"]
-    W1 -.->|"future or parallel entry"| W2
+  subgraph wsPath["WebSocket — wired"]
+    W1["app_init → createCombinedHandler"]
+    W2["registerApplicationWsChannels()"]
+    W1 --> W2
   end
 
   subgraph reg["module_registry.dart — composition root"]
     D["Import feature modules here<br/>call their register* functions"]
     E["registerUserRoutes(http)"]
     F["registerServiceRoutes(http)"]
-    G["registerWebSocketModules(ws)<br/>example — channels / handlers"]
+    G["registerAuthRoutes(http)"]
+    H["registerApplicationWsChannels()"]
     A3 --> D
     W2 -.-> D
     D --> E
     D --> F
-    D -.-> G
+    D --> G
+    D --> H
   end
 
   subgraph feat["Feature modules (examples)"]

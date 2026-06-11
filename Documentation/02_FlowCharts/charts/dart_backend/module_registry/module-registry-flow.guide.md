@@ -55,9 +55,11 @@ dart run bin/app.dart
 curl -s http://127.0.0.1:8080/widgets/list | jq .
 ```
 
-## WebSocket (future)
+## WebSocket (implemented)
 
-The diagram shows `registerWebSocketModules(ws)` as a parallel entry — not required for REST-only apps. When you add WS, follow the same “one registry imports all modules” pattern.
+`registerApplicationWsChannels()` wires `modules/ws/` demo channels. HTTP and WS share `core/auth` only — no game logic yet.
+
+See [ws-system.md](../../../00_Active_Plans/ws-system.md).
 
 ## Flask parity
 

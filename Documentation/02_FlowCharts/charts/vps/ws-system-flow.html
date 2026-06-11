@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ws System Flow — FlowCharts</title>
+  <link rel="stylesheet" href="../../css/flowcharts.css">
+</head>
+<body>
+<header class="flowcharts-header">
+  <div class="header-inner">
+    <a class="logo" href="../../index.html">FlowCharts</a>
+    <nav class="flowcharts-nav" aria-label="Chart index">
+<ul>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Dart Backend</button><ul>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Http</button><ul>
+<li><a href="../../charts/dart_backend/http/feature-module-http-flow.html">Feature Module Http Flow</a></li>
+<li><a href="../../charts/dart_backend/http/http-core-flow.html">Http Core Flow</a></li>
+</ul></li>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Module Registry</button><ul>
+<li><a href="../../charts/dart_backend/module_registry/module-registry-flow.html">Module Registry Flow</a></li>
+</ul></li>
+</ul></li>
+<li><button type="button" class="nav-folder" aria-haspopup="true" aria-expanded="false">Vps</button><ul>
+<li><a href="../../charts/vps/error-handling-flow.html">Error Handling Flow</a></li>
+<li><a href="../../charts/vps/production-runtime-flow.html">Production Runtime Flow</a></li>
+<li><a href="../../charts/vps/security-auth-flow.html">Security Auth Flow</a></li>
+<li><a href="../../charts/vps/ws-system-flow.html" class="active">Ws System Flow</a></li>
+</ul></li>
+</ul>
+    </nav>
+  </div>
+</header>
+
+<main class="flowcharts-main">
+  <h1>Ws System Flow</h1>
+  <p class="chart-guide-link"><a href="ws-system-flow.guide.html">Plain English guide &amp; examples →</a></p>
+  <div class="mermaid">flowchart TD
+  T[&quot;wf_template WebSocket system&quot;]
+
+  subgraph clients[&quot;Clients&quot;]
+    FL[&quot;Flutter WsClient&quot;]
+  end
+
+  subgraph tiers[&quot;Tier endpoints&quot;]
+    P[&quot;/ws/public&quot;]
+    A[&quot;/ws/authuser&quot;]
+    S[&quot;/ws/service&quot;]
+  end
+
+  subgraph auth[&quot;core/auth reuse&quot;]
+    JWT[&quot;verify_access JWT&quot;]
+    SK[&quot;SERVICE_KEY compare&quot;]
+  end
+
+  subgraph channels[&quot;modules/ws demo channels&quot;]
+    SYS[&quot;system ping/pong&quot;]
+    ECHO[&quot;demo/echo&quot;]
+    ROOM[&quot;demo/room stub&quot;]
+  end
+
+  subgraph backends[&quot;Backends&quot;]
+    FLASK[&quot;Flask flask-sock gevent&quot;]
+    DART[&quot;Dart shelf_web_socket&quot;]
+  end
+
+  FL --&gt; P
+  FL --&gt; A
+  FL --&gt; DART
+  FL --&gt; FLASK
+  A --&gt; JWT
+  S --&gt; SK
+  P --&gt; SYS
+  A --&gt; SYS
+  A --&gt; ECHO
+  SYS --&gt; FLASK
+  SYS --&gt; DART</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, securityLevel: "loose" });
+</script>
+</body>
+</html>

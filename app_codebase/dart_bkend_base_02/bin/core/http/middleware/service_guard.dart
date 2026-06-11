@@ -7,31 +7,27 @@ library;
 import 'package:shelf/shelf.dart';
 
 import '../../auth/auth_config.dart';
-import '../../auth/secret_compare.dart';
+import '../../auth/verify_service_key.dart';
+import '../../errors/app_error.dart';
+import '../../errors/error_codes.dart';
 import '../response/response.dart';
 
 Middleware serviceGuard() {
   return (Handler inner) {
     return (Request request) async {
-      final provided = request.headers['X-Service-Key'] ?? '';
-      final expected = serviceKey();
-      if (isProduction() && expected.isEmpty) {
+      if (isProduction() && serviceKey().isEmpty) {
         return jsonError(
-          code: 'forbidden',
+          code: forbidden.code,
           message: 'Service authentication unavailable',
-          status: 403,
+          status: forbidden.httpStatus,
         );
       }
-      if (provided.isEmpty ||
-          expected.isEmpty ||
-          !secretsEqual(provided, expected)) {
-        return jsonError(
-          code: 'forbidden',
-          message: 'Service key required',
-          status: 403,
-        );
+      try {
+        verifyServiceKeyOrThrow(request.headers['X-Service-Key']);
+        return inner(request);
+      } on AppError catch (err) {
+        return err.toShelfResponse();
       }
-      return inner(request);
     };
   };
 }
