@@ -1,20 +1,29 @@
-wfstart — Workflow Starter Command
-🧠 Overview
+# wfstart — Workflow Starter Command
 
-wfstart is a global command that запускаes your workflow script:
+## Where the shell command is saved
 
-/Users/sil/Documents/Work/00Utilities/scripts/00_workflow/wf_start_new.py
+- Wrapper script: `/Users/sil/Documents/Work/00Utilities/scripts/00_workflow/shell_commands/wfstart`
+- Python entrypoint: `/Users/sil/Documents/Work/00Utilities/scripts/00_workflow/wf_start_new.py`
+- Typical global command setup: symlink wrapper to `~/bin/wfstart` (or another directory on `PATH`)
 
-It allows you to run your workflow from any directory without needing to manually navigate to the script location.
+## What it does (current behavior)
 
-🚀 Usage
+`wfstart` is a thin shell wrapper that:
+
+1. Resolves its own real path (so symlinked invocation works)
+2. Computes workflow root (`.../scripts/00_workflow`)
+3. Executes `python3 <root>/wf_start_new.py "$@"`
+
+It does not change your shell CWD before launching Python.
+
+## Usage
+
+```bash
 wfstart
-
-Optional arguments can be passed through:
-
 wfstart arg1 arg2
-🔐 Behavior
-Executes the Python workflow script using python3
-Runs from any location in the terminal
-Does not depend on the current working directory
-Passes any provided arguments to the script
+```
+
+## Notes
+
+- Any command-line args are passed directly to `wf_start_new.py`
+- Main workflow logic lives in the Python file, not in the shell wrapper

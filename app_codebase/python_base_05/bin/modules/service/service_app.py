@@ -7,6 +7,6 @@ def register_service_routes(
     res: HttpResponseContract,
 ) -> None:
     routes.service_get(
-        "/service/health",
+        "/health",
         lambda: res.json_ok({"module": "service", "status": "up"}),
     )

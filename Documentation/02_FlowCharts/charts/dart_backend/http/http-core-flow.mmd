@@ -25,7 +25,7 @@ flowchart TD
   subgraph e4["4. HttpModule internals"]
     D1["RouterType: public · authUser · service"]
     D2["3 × shelf_router.Router"]
-    D3["Core: GET / and /health — Shelf only"]
+    D3["Public: GET / and GET /health — user routes"]
     D4["Features: addGet / addPost"]
     D5["HttpAction → ShelfHttpRequest + ShelfHttpResponse<br/>HttpRequest · HttpResponse contracts"]
     D1 --> D2 --> D3

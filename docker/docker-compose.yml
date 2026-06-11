@@ -3,12 +3,8 @@ services:
   wf_template_mongodb:
     image: bitnami/mongodb:latest
     container_name: wf_template_app_mongodb
-    environment:
-
     ports:
       - "27018:27017"
-    volumes:
-
     networks:
       - app-network
     restart: unless-stopped
@@ -18,31 +14,52 @@ services:
     image: bitnami/redis:latest
     container_name: wf_template_app_redis
     environment:
-
+      ALLOW_EMPTY_PASSWORD: "yes"
     ports:
       - "6380:6379"
-    volumes:
-
     networks:
       - app-network
     restart: unless-stopped
 
-  # External Flask Application (Production)
+  # Flask REST API (Gunicorn — python_base_05)
   wf_template_flask:
-    image: silvella/wf_template_flask:latest  # Pull from Docker Hub
+    build:
+      context: ../app_codebase/python_base_05
+      dockerfile: Dockerfile
+    image: silvella/wf_template_flask:latest
     container_name: wf_template_flask
     ports:
       - "5001:5001"
     environment:
-
-    volumes:
-
+      PORT: "5001"
+      GUNICORN_WORKERS: "2"
+      GUNICORN_THREADS: "4"
+      GUNICORN_TIMEOUT: "60"
+      SLOW_REQUEST_THRESHOLD_MS: "5000"
+      LOG_TRACEBACKS: "false"
+      WF_REDIS_READ_CACHE_ENABLED: "true"
+      REDIS_HOST: wf_template_redis
+      REDIS_PORT: "6379"
+      WF_REDIS_KEY_PREFIX: "wf_template:cache:"
+      WF_CACHE_EXAMPLE_TTL: "60"
     depends_on:
       - wf_template_mongodb
       - wf_template_redis
     networks:
       - app-network
     restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
 
   # Prometheus Service (for metrics collection)
   wf_template_prometheus:
@@ -50,10 +67,6 @@ services:
     container_name: wf_template_prometheus
     ports:
       - "9090:9090"
-    volumes:
-
-    command:
-
     networks:
       - app-network
     restart: unless-stopped
@@ -64,10 +77,6 @@ services:
     container_name: wf_template_grafana
     ports:
       - "3001:3000"
-    environment:
-
-    volumes:
-
     depends_on:
       - wf_template_prometheus
     networks:
@@ -78,8 +87,6 @@ services:
   wf_template_dart_server:
     image: silvella/wf_template_dart:latest
     container_name: wf_template_dart
-    environment:
-
     ports:
       - "8080:8080"
     networks:
@@ -88,4 +95,4 @@ services:
 
 networks:
   app-network:
-    driver: bridge 
+    driver: bridge

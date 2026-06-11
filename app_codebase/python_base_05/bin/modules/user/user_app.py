@@ -10,6 +10,10 @@ def register_user_routes(
         "/",
         lambda: res.json_ok({"message": "python_base_05"}),
     )
+    routes.public_get(
+        "/health",
+        lambda: res.json_ok({"status": "up"}),
+    )
     routes.authuser_get(
         "/user/profile",
         lambda: res.json_ok({"module": "user", "profile": "example"}),

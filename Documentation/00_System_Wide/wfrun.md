@@ -1,31 +1,30 @@
 # wfrun — Environment + Automation Runner
 
-## Overview
+## Where the shell command is saved
 
-`wfrun` is the system-wide workflow command.
+- Wrapper script: `/Users/sil/Documents/Work/00Utilities/scripts/00_workflow/shell_commands/wfrun`
+- Typical global command setup: symlink wrapper to `~/bin/wfrun` (or another directory on `PATH`)
 
-It is now the primary flow (instead of standalone `expenvs` usage):
+## What it does (current behavior)
 
-- detects the project root from where you call it
-- prompts for environment (`local` or `prod`)
-- loads env vars from `.env.local` / `.env.prod`
-- scans `automation/` child directories for scripts
-- shows a numbered list and runs the selected script
+`wfrun` is the interactive runner for project-local automation scripts.
+
+From your current directory, it walks upward until it finds a folder containing `automation/`. That folder becomes `ROOT`.
+
+Then it:
+
+1. Prompts for environment (`local` or `prod`, default `local`)
+2. Loads `ROOT/.env.local` or `ROOT/.env.prod`
+3. Scans for runnable files under `ROOT/automation` (minimum depth 2)
+4. Shows a numbered menu and runs the selected file
 
 ## Usage
-
-From anywhere inside a project that has `automation/`:
 
 ```bash
 wfrun
 ```
 
-Then follow prompts:
-
-1. Choose env (`local` or `prod`, default `local`)
-2. Choose script number from the generated list
-
-## Required Project Layout
+## Required project structure
 
 ```text
 project/
@@ -37,31 +36,22 @@ project/
     └── ...
 ```
 
-## Script Discovery
+## Script execution rules
 
-`wfrun` scans recursively under:
+- `*.sh` -> `bash <script>`
+- `*.py` -> `python3 <script>`
+- `*.yml`, `*.yaml` -> `ansible-playbook <script>`
+- other files -> executed directly only if executable
 
-- `automation/*/**`
+If the selected file is neither supported extension nor executable, `wfrun` exits with an error.
 
-and lists all files it finds (numbered) for interactive execution.
+## Environment and process details
 
-## Script Execution Rules
-
-- `*.sh` -> `bash`
-- `*.py` -> `python3`
-- `*.yml`, `*.yaml` -> `ansible-playbook`
-- any other executable file -> run directly
-
-## Environment Behavior
-
-- `local` loads `.env.local`
-- `prod` loads `.env.prod`
-- missing env file exits with an error
-
-Loaded variables are exported so the selected script inherits them.
+- Missing env file (`.env.local`/`.env.prod`) stops execution
+- Vars from env file are exported before script selection/run
+- Caller directory is preserved as `WFRUN_CALLER_DIR` for child scripts
 
 ## Notes
 
-- run from within a project tree (the command searches upward for `automation/`)
-- the original caller directory is exposed to child scripts as `WFRUN_CALLER_DIR`
-- if a script type is unsupported and not executable, `wfrun` exits with a clear error
+- `wfrun` does not depend on where the wrapper itself is located once invoked from `PATH`
+- Root detection is based on finding `automation/` in current directory ancestry

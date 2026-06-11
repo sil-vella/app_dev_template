@@ -1,0 +1,33 @@
+# wfcharts — Open FlowCharts Index
+
+## Where the shell command is saved
+
+- Wrapper script: `/Users/sil/Documents/Work/00Utilities/scripts/00_workflow/shell_commands/wfcharts`
+- Python entrypoint: `/Users/sil/Documents/Work/00Utilities/scripts/00_workflow/open_charts_html.py`
+- Typical global command setup: symlink wrapper to `~/bin/wfcharts` (or another directory on `PATH`)
+
+## What it does (current behavior)
+
+`wfcharts` resolves the workflow script location, then runs:
+
+```bash
+python3 /Users/sil/Documents/Work/00Utilities/scripts/00_workflow/open_charts_html.py
+```
+
+The Python script builds this path from your current directory:
+
+`documentation/02_FlowCharts/index.html`
+
+If found, it opens that file in your default browser using a `file://` URL.
+
+## Usage
+
+```bash
+wfcharts
+```
+
+## Notes
+
+- `wfcharts` depends on where you run it (CWD-sensitive)
+- If `documentation/02_FlowCharts/index.html` is missing from current project path, it exits with "File not found"
+- On case-sensitive filesystems, ensure folder casing matches exactly what the script expects (`documentation/02_FlowCharts`)

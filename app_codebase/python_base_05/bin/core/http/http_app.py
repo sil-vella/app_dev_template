@@ -8,11 +8,14 @@ from that list. The server should call ``createHttpHandler`` as the one place to
 
 from flask import Flask
 
-from modules.module_registry import register_application_routes
 from core.http.service.routes import build_application_handler, reset_route_registry
+from core.utils.prod_runtime import configure_production
+from modules.module_registry import register_application_routes
 
 
 def createHttpHandler() -> Flask:
     reset_route_registry()
     register_application_routes()
-    return build_application_handler()
+    app = build_application_handler()
+    configure_production(app)
+    return app

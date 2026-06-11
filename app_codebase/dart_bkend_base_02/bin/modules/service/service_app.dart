@@ -8,7 +8,7 @@ void registerServiceRoutes(
   HttpResponseContract res,
 ) {
   routes.serviceGet(
-    '/service/health',
+    '/health',
     (Request request) async =>
         res.jsonOk({'module': 'service', 'status': 'up'}),
   );

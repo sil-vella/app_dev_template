@@ -1,0 +1,48 @@
+flowchart TD
+  T["wf_template production runtime<br/>python_base_05 on VPS / Docker"]
+
+  subgraph clients["Clients"]
+    M["Flutter app"]
+    D["Dart service tier<br/>dart_bkend_base_02"]
+  end
+
+  subgraph edge["Edge"]
+    N["nginx"]
+  end
+
+  subgraph flask["Flask container :5001"]
+    G["Gunicorn gthread<br/>workers × threads"]
+    W["wsgi:app → createHttpHandler()"]
+    H["configure_production<br/>slow_request · 500 handler"]
+    R["Route tiers: public · /authuser · /service"]
+    G --> W --> H --> R
+  end
+
+  subgraph health["Health & observability"]
+    P["GET /health — public<br/>Docker HEALTHCHECK"]
+    S["GET /service/health — service key"]
+    L["stdout access log duration_us=%(D)s"]
+    SL["slow_request WARNING ≥ SLOW_REQUEST_THRESHOLD_MS"]
+    G --> L
+    W --> SL
+  end
+
+  subgraph cache["Read cache"]
+    RC["read_cache.get_or_load"]
+    EX["GET /example/cached"]
+    EX --> RC
+  end
+
+  subgraph data["Data plane"]
+    MG["MongoDB"]
+    RD["Redis wf_template_redis"]
+  end
+
+  M --> N
+  N -->|"REST"| G
+  D -->|"internal /service/*"| G
+  R --> EX
+  R --> MG
+  RC -->|"TCP JSON keys"| RD
+  P -.-> N
+  S -.-> D

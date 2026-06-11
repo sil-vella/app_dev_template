@@ -11,6 +11,10 @@ void registerUserRoutes(
     '/',
     (Request request) async => res.jsonOk({'message': 'dart_bkend_base_02'}),
   );
+  routes.publicGet(
+    '/health',
+    (Request request) async => res.jsonOk({'status': 'up'}),
+  );
   routes.authuserGet(
     '/user/profile',
     (Request request) async =>
